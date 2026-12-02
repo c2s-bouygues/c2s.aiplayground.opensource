@@ -94,6 +94,7 @@ Open http://localhost:5173 in your browser to access the Plugin Playground.
 | `atlassian` | productivity | Jira, Confluence, JSM, Bitbucket, Compass, Loom via the official Atlassian MCP Server (dynamic tool discovery, per-user OAuth 2.1 or headless API token) | — (config: OAuth client or `ATLASSIAN_API_TOKEN` fallback) | Ready |
 | `snowflake` | data | Snowflake Cortex Agents managed MCP servers (dynamic tool discovery, per-user OAuth) | — (config: Snowflake OAuth integration) | Ready |
 | `snowflake_pat` | data | Snowflake Cortex Agents managed MCP servers authenticated with a Programmatic Access Token — no OAuth flow, all users share the PAT owner's identity | — (config: PAT per server or account-wide) | Ready |
+| `glpi` | glpi | IT ticketing via the GLPI REST API: create tickets, read the current user's tickets (comments, technicians, solution), comment on them, GLPI 11 forms as a guide | — (config, or `GLPI_API_BASE_URL` `GLPI_USER_TOKEN` `GLPI_APP_TOKEN` `GLPI_IGNORE_SSL` which take priority over the config) | Ready |
 
 ## Creating a Plugin
 
