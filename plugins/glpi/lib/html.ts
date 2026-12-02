@@ -41,6 +41,39 @@ function decodeEntities(text: string): string {
 	});
 }
 
+const TAG_STEPS: [RegExp, string][] = [
+	[/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, ''],
+	[/<\s*br\s*\/?>/gi, '\n'],
+	[/<\s*li[^>]*>/gi, '\n- '],
+	[/<\s*\/\s*(p|div|h[1-6]|tr|ul|ol|table|blockquote)\s*>/gi, '\n'],
+	[/<[^>]*>/g, '']
+];
+
+/**
+ * Remove the tags, repeated until nothing changes: a single pass lets nested input such
+ * as `<scr<script>ipt>` rebuild a tag once the inner one is removed.
+ */
+function stripTags(html: string): string {
+	let previous: string;
+	let current = html;
+	do {
+		previous = current;
+		for (const [pattern, replacement] of TAG_STEPS) {
+			current = current.replace(pattern, replacement);
+		}
+	} while (current !== previous);
+	return current;
+}
+
+/**
+ * Decoding the entities after the tags are gone can bring back markup that was text in
+ * GLPI (`&lt;script&gt;`). Keep it readable but never parseable as a tag: an HTML tag name
+ * must follow `<` immediately, so `< script>` is plain text wherever it is rendered.
+ */
+function neutralizeMarkup(text: string): string {
+	return text.replace(/<(?=[a-z!/?])/gi, '< ');
+}
+
 /** Convert GLPI rich text to readable plain text (paragraphs and list items kept as lines). */
 export function htmlToText(value: unknown): string {
 	if (value === null || value === undefined) return '';
@@ -49,13 +82,7 @@ export function htmlToText(value: unknown): string {
 	if (/&lt;\/?[a-z]/i.test(html)) {
 		html = decodeEntities(html);
 	}
-	const text = html
-		.replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
-		.replace(/<\s*br\s*\/?>/gi, '\n')
-		.replace(/<\s*li[^>]*>/gi, '\n- ')
-		.replace(/<\s*\/\s*(p|div|h[1-6]|tr|ul|ol|table|blockquote)\s*>/gi, '\n')
-		.replace(/<[^>]+>/g, '');
-	return decodeEntities(text)
+	return neutralizeMarkup(decodeEntities(stripTags(html)))
 		.replace(/[ \t ]+/g, ' ')
 		.replace(/ *\n */g, '\n')
 		.replace(/\n{3,}/g, '\n\n')
