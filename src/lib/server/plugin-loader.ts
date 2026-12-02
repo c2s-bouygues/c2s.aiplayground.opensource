@@ -14,6 +14,7 @@ import bingPlugin from '../../../plugins/bing';
 import exaPlugin from '../../../plugins/exa';
 import staanPlugin from '../../../plugins/staan';
 import ocrPlugin from '../../../plugins/ocr';
+import glpiPlugin from '../../../plugins/glpi';
 
 // Registry of loaded plugins
 const loadedPlugins: PluginExport[] = [
@@ -23,7 +24,8 @@ const loadedPlugins: PluginExport[] = [
 	bingPlugin,
 	exaPlugin,
 	staanPlugin,
-	ocrPlugin
+	ocrPlugin,
+	glpiPlugin
 ];
 
 export interface PluginInfo {
@@ -152,8 +154,8 @@ export async function executeTool(options: ExecuteToolOptions): Promise<unknown>
 	}
 
 	// Check availability
-	if (toolDef.isAvailable && !toolDef.isAvailable(env)) {
-		throw new Error(`Tool ${toolId} is not available (missing required env vars)`);
+	if (toolDef.isAvailable && !toolDef.isAvailable(env, config ?? {})) {
+		throw new Error(`Tool ${toolId} is not available (missing env vars or disabled in the plugin config)`);
 	}
 
 	// Create mock context

@@ -276,7 +276,11 @@ export interface PluginManifest {
 export interface PluginToolDefinition {
 	id: string;
 	createTool: (context: PluginContext) => AnyTool;
-	isAvailable?: (env: Record<string, string | undefined>) => boolean;
+	/**
+	 * Optional availability check. `config` is the plugin's stored configuration (admin UI,
+	 * `{}` when never saved), so a tool can be switched on/off from the plugin config.
+	 */
+	isAvailable?: (env: Record<string, string | undefined>, config: ToolConfigValues) => boolean;
 }
 
 /**

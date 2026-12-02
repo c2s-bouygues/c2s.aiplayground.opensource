@@ -1,0 +1,143 @@
+{
+	"id": "glpi",
+	"name": "GLPI",
+	"version": "1.1.0",
+	"description": "IT ticketing via the GLPI REST API: create incidents and requests, read the current user's tickets (comments, assigned technicians, solutions), comment on them, and use GLPI 11 forms to collect the right information",
+	"author": "AI Playground",
+	"license": "MIT",
+	"icon": "hugeicons:ticket-01",
+	"category": "glpi",
+	"homepage": "https://glpi-project.org/",
+	"requiredEnvVars": [],
+	"optionalEnvVars": [
+		"GLPI_API_BASE_URL",
+		"GLPI_USER_TOKEN",
+		"GLPI_APP_TOKEN",
+		"GLPI_IGNORE_SSL",
+		"GLPI_FORMS_ENABLED"
+	],
+	"configSchema": {
+		"type": "object",
+		"title": "GLPI Configuration",
+		"description": "Chaque valeur peut aussi venir d'une variable d'environnement, qui est alors prioritaire sur la valeur saisie ici.",
+		"properties": {
+			"apiBaseUrl": {
+				"type": "string",
+				"title": "URL de base de l'API",
+				"description": "URL racine de GLPI, sans /apirest.php (ex. https://glpi.example.com). La variable d'environnement GLPI_API_BASE_URL est prioritaire si elle est definie.",
+				"x-ui-order": 10
+			},
+			"userToken": {
+				"type": "string",
+				"title": "User token",
+				"description": "Jeton API du compte de service GLPI (Preferences > Jeton d'API distant). La variable d'environnement GLPI_USER_TOKEN est prioritaire si elle est definie.",
+				"x-ui-order": 20
+			},
+			"appToken": {
+				"type": "string",
+				"title": "App token",
+				"description": "Jeton du client API (Configuration > Generale > API). La variable d'environnement GLPI_APP_TOKEN est prioritaire si elle est definie.",
+				"x-ui-order": 30
+			},
+			"ignoreSsl": {
+				"type": "boolean",
+				"title": "Ignorer les erreurs de certificat SSL",
+				"description": "A n'activer que pour un GLPI interne au certificat auto-signe. La variable d'environnement GLPI_IGNORE_SSL (true/false) est prioritaire si elle est definie.",
+				"default": false,
+				"x-ui-order": 40
+			},
+			"formsEnabled": {
+				"type": "boolean",
+				"title": "Activer les formulaires GLPI",
+				"description": "Rend disponibles les outils glpi_list_forms et glpi_get_form (formulaires natifs GLPI 11, utilisés comme guide avant la création d'un ticket). La variable d'environnement GLPI_FORMS_ENABLED (true/false) est prioritaire si elle est définie.",
+				"default": false,
+				"x-ui-order": 50
+			}
+		}
+	},
+	"tools": [
+		{
+			"id": "create_ticket",
+			"name": "Créer ticket GLPI",
+			"description": "Crée un nouveau ticket incident ou demande dans GLPI",
+			"icon": "hugeicons:ticket-01",
+			"systemPromptInstructions": {
+				"fr": "- glpi_create_ticket: Crée un nouveau ticket dans GLPI\n  - Utilise-le quand l'utilisateur veut signaler un incident ou faire une demande\n  - Avant de créer, si glpi_list_forms est disponible, cherche un formulaire correspondant à la demande, lis ses questions (glpi_get_form), pose-les à l'utilisateur, puis reporte questions et réponses dans la description du ticket (une ligne « Question : réponse » par question, en indiquant le nom du formulaire)\n  - Type 1 = Incident (problème, dysfonctionnement), Type 2 = Demande (nouvelle fonctionnalité, service)\n  - Urgence: 1=Très basse, 2=Basse, 3=Moyenne, 4=Haute, 5=Très haute\n  - Confirme toujours le type, l'urgence et la priorité avec l'utilisateur avant création",
+				"en": "- glpi_create_ticket: Creates a new ticket in GLPI\n  - Use it when the user wants to report an incident or make a request\n  - Before creating it, if glpi_list_forms is available, look for a form matching the request, read its questions (glpi_get_form), ask them to the user, then put each question and answer in the ticket description (one \"Question: answer\" line each, naming the form)\n  - Type 1 = Incident (problem, malfunction), Type 2 = Request (new feature, service)\n  - Urgency: 1=Very low, 2=Low, 3=Medium, 4=High, 5=Very high\n  - Always confirm the type, urgency and priority with the user before creating it"
+			}
+		},
+		{
+			"id": "get_my_tickets",
+			"name": "Mes tickets GLPI",
+			"description": "Liste les tickets GLPI de l'utilisateur",
+			"icon": "hugeicons:ticket-02",
+			"systemPromptInstructions": {
+				"fr": "- glpi_get_my_tickets: Liste les tickets de l'utilisateur (demandeur ou observateur), les plus récemment modifiés en premier\n  - Utilise-le quand l'utilisateur demande ses tickets, incidents ou demandes\n  - Peut filtrer par statut: 1=Nouveau, 2=En cours (attribué), 3=En cours (planifié), 4=En attente, 5=Résolu, 6=Clos",
+				"en": "- glpi_get_my_tickets: Lists the user's tickets (as requester or observer), most recently updated first\n  - Use it when the user asks for their tickets, incidents or requests\n  - Can filter by status: 1=New, 2=Processing (assigned), 3=Processing (planned), 4=Pending, 5=Solved, 6=Closed"
+			}
+		},
+		{
+			"id": "search_tickets",
+			"name": "Rechercher tickets GLPI",
+			"description": "Recherche parmi les tickets de l'utilisateur par mots-clés",
+			"icon": "hugeicons:search-01",
+			"systemPromptInstructions": {
+				"fr": "- glpi_search_tickets: Recherche parmi les tickets de l'utilisateur dans GLPI\n  - Utilise-le pour rechercher ses tickets par texte (titre) ou par statut\n  - Ne renvoie que les tickets dont l'utilisateur est demandeur ou observateur, jamais ceux des autres",
+				"en": "- glpi_search_tickets: Searches the user's tickets in GLPI\n  - Use it to search their tickets by text (title) or status\n  - Only returns tickets where the user is requester or observer, never other people's"
+			}
+		},
+		{
+			"id": "get_ticket",
+			"name": "Détail ticket GLPI",
+			"description": "Obtient le détail d'un ticket : techniciens assignés, commentaires, solution",
+			"icon": "hugeicons:file-search",
+			"systemPromptInstructions": {
+				"fr": "- glpi_get_ticket: Obtient le détail complet d'un ticket de l'utilisateur\n  - Renvoie la description, le statut, les techniciens et groupes assignés, les commentaires publics (suivis) et la solution\n  - Utilise-le dès que l'utilisateur demande où en est un ticket, qui s'en occupe ou ce que le support a répondu\n  - Nécessite l'ID du ticket ; seuls les tickets dont l'utilisateur est demandeur ou observateur sont accessibles",
+				"en": "- glpi_get_ticket: Gets the full details of one of the user's tickets\n  - Returns the description, status, assigned technicians and groups, public comments (followups) and solution\n  - Use it whenever the user asks how a ticket is going, who handles it or what support answered\n  - Requires the ticket ID; only tickets where the user is requester or observer are accessible"
+			}
+		},
+		{
+			"id": "add_followup",
+			"name": "Commenter ticket GLPI",
+			"description": "Ajoute un commentaire public à un ticket de l'utilisateur",
+			"icon": "hugeicons:comment-add-01",
+			"systemPromptInstructions": {
+				"fr": "- glpi_add_followup: Ajoute un commentaire public (suivi) à un ticket de l'utilisateur, publié sous son nom et visible du support\n  - Utilise-le quand l'utilisateur veut répondre au support, apporter une précision ou relancer un ticket\n  - Montre le texte exact à l'utilisateur et obtiens son accord avant de l'envoyer\n  - Impossible sur un ticket clos : propose alors de créer un nouveau ticket",
+				"en": "- glpi_add_followup: Adds a public comment (followup) to one of the user's tickets, posted under their name and visible to support\n  - Use it when the user wants to answer support, add details or follow up on a ticket\n  - Show the exact text to the user and get their agreement before sending it\n  - Not possible on a closed ticket: offer to create a new ticket instead"
+			}
+		},
+		{
+			"id": "list_forms",
+			"name": "Formulaires GLPI",
+			"description": "Liste les formulaires GLPI accessibles à l'utilisateur",
+			"icon": "hugeicons:task-edit-01",
+			"systemPromptInstructions": {
+				"fr": "- glpi_list_forms: Liste les formulaires GLPI accessibles à l'utilisateur (nom, catégorie, description)\n  - Chaque formulaire décrit les informations dont le support a besoin pour un type de demande ou d'incident\n  - Utilise-le avant de créer un ticket pour trouver le formulaire qui correspond à la demande",
+				"en": "- glpi_list_forms: Lists the GLPI forms the user may use (name, category, description)\n  - Each form describes the information support needs for one kind of request or incident\n  - Use it before creating a ticket to find the form matching the request"
+			}
+		},
+		{
+			"id": "get_form",
+			"name": "Lire formulaire GLPI",
+			"description": "Lit les questions d'un formulaire GLPI",
+			"icon": "hugeicons:file-view",
+			"systemPromptInstructions": {
+				"fr": "- glpi_get_form: Lit les sections et questions d'un formulaire GLPI (libellé, type, obligatoire, options possibles)\n  - Pose les questions à l'utilisateur de façon naturelle, quelques-unes à la fois ; n'invente aucune réponse et propose les options listées pour les questions à choix\n  - Les questions obligatoires doivent avoir une réponse avant de créer le ticket\n  - Certaines questions ne s'appliquent que selon les réponses précédentes : ignore celles qui n'ont visiblement pas lieu d'être",
+				"en": "- glpi_get_form: Reads the sections and questions of a GLPI form (label, type, mandatory, allowed options)\n  - Ask the questions to the user naturally, a few at a time; never invent an answer and offer the listed options for choice questions\n  - Mandatory questions need an answer before the ticket is created\n  - Some questions only apply depending on earlier answers: skip those that clearly do not apply"
+			}
+		}
+	],
+	"i18n": {
+		"supportedLocales": [
+			"fr",
+			"en",
+			"es",
+			"zh",
+			"de",
+			"it",
+			"pt"
+		],
+		"defaultLocale": "fr"
+	},
+	"smartSelection": "group"
+}
