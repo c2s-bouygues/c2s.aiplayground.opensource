@@ -1,0 +1,266 @@
+{
+	"id": "sage_x3",
+	"name": "Sage X3",
+	"version": "1.0.0",
+	"description": "Read-only access to Sage X3 through its REST web services (api1). Each user connects with their own account through OAuth 2.0 (authorization code + PKCE), so every call runs under that user's own Sage X3 permissions.",
+	"author": "AI Playground",
+	"license": "MIT",
+	"icon": "simple-icons:sage",
+	"category": "sage_x3",
+	"homepage": "https://www.sage.com/en-us/sage-business-cloud/sage-x3/",
+	"requiredEnvVars": [],
+	"optionalEnvVars": [],
+	"configSchema": {
+		"type": "object",
+		"title": "Sage X3 Configuration",
+		"properties": {
+			"x3BaseUrl": {
+				"type": "string",
+				"title": "Sage X3 URL",
+				"description": "Base URL of the Sage X3 web server, without any path (e.g. https://x3.example.com:8124).",
+				"x-ui-group": "Sage X3",
+				"x-ui-order": 10
+			},
+			"x3Folder": {
+				"type": "string",
+				"title": "Folder (endpoint)",
+				"description": "Name of the Sage X3 folder to query (e.g. SEED). One plugin instance targets a single folder.",
+				"x-ui-group": "Sage X3",
+				"x-ui-order": 20
+			},
+			"x3OAuthServerName": {
+				"type": "string",
+				"title": "OAuth2 server name in Sage X3",
+				"description": "Name of the OAuth2 server entity declared in Sage X3 (Administration > Settings > Authentication > OAuth2), with batch authentication enabled. Sent as the `oauth2` request parameter. Leave empty to omit the parameter.",
+				"x-ui-group": "Sage X3",
+				"x-ui-order": 30
+			},
+			"x3Language": {
+				"type": "string",
+				"title": "Language of Sage X3 labels",
+				"description": "Locale used for the labels returned by Sage X3 (e.g. fr-FR, en-US).",
+				"default": "fr-FR",
+				"x-ui-group": "Sage X3",
+				"x-ui-order": 40
+			},
+			"oauthAuthorizeUrl": {
+				"type": "string",
+				"title": "OAuth Authorize URL",
+				"description": "Authorization endpoint of the identity provider. Microsoft Entra: https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/authorize",
+				"x-ui-group": "OAuth",
+				"x-ui-order": 50
+			},
+			"oauthTokenUrl": {
+				"type": "string",
+				"title": "OAuth Token URL",
+				"description": "Token endpoint of the identity provider. Microsoft Entra: https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token",
+				"x-ui-group": "OAuth",
+				"x-ui-order": 60
+			},
+			"oauthClientId": {
+				"type": "string",
+				"title": "OAuth Client ID",
+				"description": "Client ID of the application registered for this plugin at the identity provider.",
+				"x-ui-group": "OAuth",
+				"x-ui-order": 70
+			},
+			"oauthClientSecret": {
+				"type": "string",
+				"title": "OAuth Client Secret",
+				"description": "Client secret of the application registered for this plugin.",
+				"x-ui-widget": "textarea",
+				"x-ui-group": "OAuth",
+				"x-ui-order": 80
+			},
+			"oauthScope": {
+				"type": "string",
+				"title": "OAuth Scope",
+				"description": "Space-separated scopes. The access token obtained must be one Sage X3 accepts. Include offline_access to get a refresh token (e.g. 'api://<sage-x3-app-id>/access_as_user offline_access').",
+				"x-ui-group": "OAuth",
+				"x-ui-order": 90
+			},
+			"pageSize": {
+				"type": "number",
+				"title": "Page size",
+				"description": "Number of rows returned per call by list and search tools.",
+				"default": 20,
+				"minimum": 1,
+				"maximum": 200,
+				"x-ui-group": "Limits",
+				"x-ui-order": 100
+			},
+			"timeoutSeconds": {
+				"type": "number",
+				"title": "Timeout (seconds)",
+				"description": "Maximum time for a single call to Sage X3.",
+				"default": 30,
+				"minimum": 5,
+				"maximum": 300,
+				"x-ui-group": "Limits",
+				"x-ui-order": 110
+			},
+			"excludedFields": {
+				"type": "string",
+				"title": "Excluded fields",
+				"description": "Comma-separated list of Sage X3 field names that must never be returned (e.g. ZMARGIN,XCOST).",
+				"x-ui-group": "Limits",
+				"x-ui-order": 120
+			},
+			"itemClass": {
+				"type": "string",
+				"title": "Item class",
+				"description": "Sage X3 class used for items.",
+				"default": "ITMMASTER",
+				"x-ui-group": "Sage X3 objects",
+				"x-ui-order": 130
+			},
+			"itemRepresentation": {
+				"type": "string",
+				"title": "Item representation",
+				"description": "Representation used for items. Defaults to the class name.",
+				"x-ui-group": "Sage X3 objects",
+				"x-ui-order": 140
+			},
+			"stockClass": {
+				"type": "string",
+				"title": "Stock class",
+				"description": "Sage X3 class used for stock.",
+				"default": "STOCK",
+				"x-ui-group": "Sage X3 objects",
+				"x-ui-order": 150
+			},
+			"stockRepresentation": {
+				"type": "string",
+				"title": "Stock representation",
+				"description": "Representation used for stock. Defaults to the class name.",
+				"x-ui-group": "Sage X3 objects",
+				"x-ui-order": 160
+			},
+			"businessPartnerClass": {
+				"type": "string",
+				"title": "Business partner class",
+				"description": "Sage X3 class used for business partners.",
+				"default": "BPARTNER",
+				"x-ui-group": "Sage X3 objects",
+				"x-ui-order": 170
+			},
+			"businessPartnerRepresentation": {
+				"type": "string",
+				"title": "Business partner representation",
+				"description": "Representation used for business partners. Defaults to the class name.",
+				"x-ui-group": "Sage X3 objects",
+				"x-ui-order": 180
+			},
+			"salesOrderClass": {
+				"type": "string",
+				"title": "Sales order class",
+				"description": "Sage X3 class used for sales orders.",
+				"default": "SORDER",
+				"x-ui-group": "Sage X3 objects",
+				"x-ui-order": 190
+			},
+			"salesOrderRepresentation": {
+				"type": "string",
+				"title": "Sales order representation",
+				"description": "Representation used for sales orders. Defaults to the class name.",
+				"x-ui-group": "Sage X3 objects",
+				"x-ui-order": 200
+			}
+		},
+		"required": [
+			"x3BaseUrl",
+			"x3Folder",
+			"oauthAuthorizeUrl",
+			"oauthTokenUrl",
+			"oauthClientId",
+			"oauthClientSecret",
+			"oauthScope"
+		]
+	},
+	"tools": [
+		{
+			"id": "search_items",
+			"name": "Sage X3 item search",
+			"description": "Searches items (products) in Sage X3 by code, description or category",
+			"icon": "hugeicons:search-01",
+			"requiresPluginOAuth": "sage_x3",
+			"systemPromptInstructions": {
+				"fr": "- sage_x3_search_items: Recherche des articles dans Sage X3 (début du code, texte de la désignation, catégorie)\n  - Utilise-le quand l'utilisateur cherche un article sans en connaître le code exact\n  - Renvoie une page de résultats ; si truncated vaut true, dis à l'utilisateur que la liste est partielle et rappelle l'outil avec les mêmes critères et le cursor renvoyé pour obtenir la suite\n  - Cite toujours la source renvoyée (objet, dossier, date d'extraction)\n  - Si reason vaut \"no_data\", dis qu'aucun article ne correspond. N'invente jamais d'article",
+				"en": "- sage_x3_search_items: Searches items in Sage X3 (beginning of the code, text of the description, category)\n  - Use it when the user looks for an item without knowing its exact code\n  - Returns one page of results; if truncated is true, tell the user the list is partial and call the tool again with the same criteria and the returned cursor to get the next page\n  - Always cite the returned source (object, folder, extraction date)\n  - If reason is \"no_data\", say that no item matches. Never invent an item"
+			}
+		},
+		{
+			"id": "get_item",
+			"name": "Sage X3 item",
+			"description": "Reads one item (product) record from Sage X3 by its code",
+			"icon": "hugeicons:package",
+			"requiresPluginOAuth": "sage_x3",
+			"systemPromptInstructions": {
+				"fr": "- sage_x3_get_item: Lit la fiche d'un article dans Sage X3 à partir de son code exact\n  - Utilise-le quand l'utilisateur demande les informations d'un article dont il donne le code\n  - Les données sont lues en temps réel avec les droits Sage X3 de l'utilisateur\n  - Cite toujours la source renvoyée (objet, identifiant, dossier, date d'extraction)\n  - Si reason vaut \"no_data\", dis que l'article n'existe pas ; si reason vaut \"insufficient_rights\", dis que l'utilisateur n'a pas les droits. N'invente jamais de valeur",
+				"en": "- sage_x3_get_item: Reads one item record from Sage X3 by its exact code\n  - Use it when the user asks for information about an item and gives its code\n  - Data is read live under the user's own Sage X3 permissions\n  - Always cite the returned source (object, identifier, folder, extraction date)\n  - If reason is \"no_data\", say the item does not exist; if reason is \"insufficient_rights\", say the user lacks the permissions. Never invent a value"
+			}
+		},
+		{
+			"id": "get_stock",
+			"name": "Sage X3 stock",
+			"description": "Reads the stock of one item on one site from Sage X3",
+			"icon": "hugeicons:warehouse",
+			"requiresPluginOAuth": "sage_x3",
+			"systemPromptInstructions": {
+				"fr": "- sage_x3_get_stock: Lit le stock d'un article sur un site dans Sage X3\n  - Le code article et le site sont obligatoires : si l'utilisateur n'a pas précisé le site, demande-le-lui, ne le devine jamais\n  - Selon le paramétrage, renvoie une ligne de totaux ou une ligne par lot/emplacement/statut ; si truncated vaut true, récupère les pages suivantes avec cursor avant de calculer un total\n  - Cite toujours la source renvoyée (objet, identifiant ou site, dossier, date d'extraction)\n  - Si reason vaut \"no_data\", dis que aucun stock n'existe pour cet article sur ce site ; si reason vaut \"insufficient_rights\", dis que l'utilisateur n'a pas les droits. N'invente jamais de valeur",
+				"en": "- sage_x3_get_stock: Reads the stock of one item on one site from Sage X3\n  - The item code and the site are both required: if the user did not name the site, ask them, never guess it\n  - Depending on the setup, returns one row of totals or one row per lot/location/status; if truncated is true, get the next pages with cursor before computing a total\n  - Always cite the returned source (object, identifier or site, folder, extraction date)\n  - If reason is \"no_data\", say that no stock exists for this item on this site; if reason is \"insufficient_rights\", say the user lacks the permissions. Never invent a value"
+			}
+		},
+		{
+			"id": "search_business_partners",
+			"name": "Sage X3 business partner search",
+			"description": "Searches business partners (customers, suppliers) in Sage X3 by code or name",
+			"icon": "hugeicons:search-01",
+			"requiresPluginOAuth": "sage_x3",
+			"systemPromptInstructions": {
+				"fr": "- sage_x3_search_business_partners: Recherche des tiers (clients, fournisseurs) dans Sage X3 (début du code, texte de la raison sociale)\n  - Utilise-le quand l'utilisateur cherche un tiers sans en connaître le code exact\n  - Renvoie une page de résultats ; si truncated vaut true, dis que la liste est partielle et rappelle l'outil avec les mêmes critères et le cursor renvoyé pour obtenir la suite\n  - Cite toujours la source renvoyée (objet, identifiant ou site, dossier, date d'extraction)\n  - Si reason vaut \"no_data\", dis que aucun tiers ne correspond ; si reason vaut \"insufficient_rights\", dis que l'utilisateur n'a pas les droits. N'invente jamais de valeur",
+				"en": "- sage_x3_search_business_partners: Searches business partners (customers, suppliers) in Sage X3 (beginning of the code, text of the company name)\n  - Use it when the user looks for a business partner without knowing its exact code\n  - Returns one page of results; if truncated is true, say the list is partial and call the tool again with the same criteria and the returned cursor to get the next page\n  - Always cite the returned source (object, identifier or site, folder, extraction date)\n  - If reason is \"no_data\", say that no business partner matches; if reason is \"insufficient_rights\", say the user lacks the permissions. Never invent a value"
+			}
+		},
+		{
+			"id": "get_business_partner",
+			"name": "Sage X3 business partner",
+			"description": "Reads one business partner record from Sage X3 by its code",
+			"icon": "hugeicons:user-multiple",
+			"requiresPluginOAuth": "sage_x3",
+			"systemPromptInstructions": {
+				"fr": "- sage_x3_get_business_partner: Lit la fiche d'un tiers (client, fournisseur) dans Sage X3 à partir de son code exact\n  - Les données sont lues en temps réel avec les droits Sage X3 de l'utilisateur\n  - Cite toujours la source renvoyée (objet, identifiant ou site, dossier, date d'extraction)\n  - Si reason vaut \"no_data\", dis que le tiers n'existe pas ; si reason vaut \"insufficient_rights\", dis que l'utilisateur n'a pas les droits. N'invente jamais de valeur",
+				"en": "- sage_x3_get_business_partner: Reads one business partner record (customer, supplier) from Sage X3 by its exact code\n  - Data is read live under the user's own Sage X3 permissions\n  - Always cite the returned source (object, identifier or site, folder, extraction date)\n  - If reason is \"no_data\", say that the business partner does not exist; if reason is \"insufficient_rights\", say the user lacks the permissions. Never invent a value"
+			}
+		},
+		{
+			"id": "list_sales_orders",
+			"name": "Sage X3 sales orders",
+			"description": "Lists sales orders from Sage X3 by customer, site, date or status",
+			"icon": "hugeicons:invoice-01",
+			"requiresPluginOAuth": "sage_x3",
+			"systemPromptInstructions": {
+				"fr": "- sage_x3_list_sales_orders: Liste les commandes de vente de Sage X3 (client, site de vente, période, statut ouvert/soldé)\n  - Les dates sont au format AAAA-MM-JJ ; le site est un filtre optionnel\n  - Renvoie une page de résultats ; si truncated vaut true, dis que la liste est partielle et rappelle l'outil avec les mêmes critères et le cursor renvoyé pour obtenir la suite\n  - Cite toujours la source renvoyée (objet, identifiant ou site, dossier, date d'extraction)\n  - Si reason vaut \"no_data\", dis que aucune commande ne correspond ; si reason vaut \"insufficient_rights\", dis que l'utilisateur n'a pas les droits. N'invente jamais de valeur",
+				"en": "- sage_x3_list_sales_orders: Lists sales orders from Sage X3 (customer, sales site, period, open/closed status)\n  - Dates use the YYYY-MM-DD format; the site is an optional filter\n  - Returns one page of results; if truncated is true, say the list is partial and call the tool again with the same criteria and the returned cursor to get the next page\n  - Always cite the returned source (object, identifier or site, folder, extraction date)\n  - If reason is \"no_data\", say that no order matches; if reason is \"insufficient_rights\", say the user lacks the permissions. Never invent a value"
+			}
+		},
+		{
+			"id": "get_sales_order",
+			"name": "Sage X3 sales order",
+			"description": "Reads one sales order (header and lines) from Sage X3 by its number",
+			"icon": "hugeicons:invoice-01",
+			"requiresPluginOAuth": "sage_x3",
+			"systemPromptInstructions": {
+				"fr": "- sage_x3_get_sales_order: Lit une commande de vente de Sage X3 (en-tête et lignes) à partir de son numéro exact\n  - Les données sont lues en temps réel avec les droits Sage X3 de l'utilisateur\n  - Cite toujours la source renvoyée (objet, identifiant ou site, dossier, date d'extraction)\n  - Si reason vaut \"no_data\", dis que la commande n'existe pas ; si reason vaut \"insufficient_rights\", dis que l'utilisateur n'a pas les droits. N'invente jamais de valeur",
+				"en": "- sage_x3_get_sales_order: Reads one sales order from Sage X3 (header and lines) by its exact number\n  - Data is read live under the user's own Sage X3 permissions\n  - Always cite the returned source (object, identifier or site, folder, extraction date)\n  - If reason is \"no_data\", say that the order does not exist; if reason is \"insufficient_rights\", say the user lacks the permissions. Never invent a value"
+			}
+		}
+	],
+	"i18n": {
+		"supportedLocales": [
+			"fr",
+			"en"
+		],
+		"defaultLocale": "fr"
+	}
+}

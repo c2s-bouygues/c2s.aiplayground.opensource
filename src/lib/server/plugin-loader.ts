@@ -15,6 +15,7 @@ import exaPlugin from '../../../plugins/exa';
 import staanPlugin from '../../../plugins/staan';
 import ocrPlugin from '../../../plugins/ocr';
 import glpiPlugin from '../../../plugins/glpi';
+import sageX3Plugin from '../../../plugins/sage_x3';
 
 // Registry of loaded plugins
 const loadedPlugins: PluginExport[] = [
@@ -25,7 +26,8 @@ const loadedPlugins: PluginExport[] = [
 	exaPlugin,
 	staanPlugin,
 	ocrPlugin,
-	glpiPlugin
+	glpiPlugin,
+	sageX3Plugin
 ];
 
 export interface PluginInfo {
@@ -124,10 +126,15 @@ function createMockStorage(pluginId: string): PluginStorageAPI {
 	};
 }
 
-function createMockTokens(): PluginTokensAPI {
+/**
+ * No OAuth flow runs in the test playground. To exercise a per-user OAuth plugin, paste an
+ * access token obtained elsewhere into the PLUGIN_TEST_ACCESS_TOKEN env var of the test form.
+ */
+function createMockTokens(env: Record<string, string | undefined> = {}): PluginTokensAPI {
+	const accessToken = env.PLUGIN_TEST_ACCESS_TOKEN?.trim();
 	return {
 		save: async () => {},
-		get: async () => null,
+		get: async () => (accessToken ? { accessToken } : null),
 		delete: async () => {}
 	};
 }
@@ -170,7 +177,7 @@ export async function executeTool(options: ExecuteToolOptions): Promise<unknown>
 		env,
 		logger: createMockLogger(pluginId),
 		storage: createMockStorage(pluginId),
-		tokens: createMockTokens()
+		tokens: createMockTokens(env)
 	};
 
 	// Create and execute the tool

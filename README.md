@@ -95,6 +95,7 @@ Open http://localhost:5173 in your browser to access the Plugin Playground.
 | `snowflake` | data | Snowflake Cortex Agents managed MCP servers (dynamic tool discovery, per-user OAuth) | — (config: Snowflake OAuth integration) | Ready |
 | `snowflake_pat` | data | Snowflake Cortex Agents managed MCP servers authenticated with a Programmatic Access Token — no OAuth flow, all users share the PAT owner's identity | — (config: PAT per server or account-wide) | Ready |
 | `glpi` | glpi | IT ticketing via the GLPI REST API: create tickets, read the current user's tickets (comments, technicians, solution), comment on them, GLPI 11 forms as a guide | — (config, or `GLPI_API_BASE_URL` `GLPI_USER_TOKEN` `GLPI_APP_TOKEN` `GLPI_IGNORE_SSL` which take priority over the config) | Ready |
+| `sage_x3` | sage_x3 | Read-only access to Sage X3 through its REST web services: items, stock, business partners, sales orders, under each user's own permissions (per-user OAuth 2.0 + PKCE) | — (config: OAuth client and Sage X3 URL) | Not yet validated on a real instance |
 
 ## Creating a Plugin
 
