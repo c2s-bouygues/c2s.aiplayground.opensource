@@ -180,7 +180,7 @@
 	"tools": [
 		{
 			"id": "search_items",
-			"name": "Sage X3 item search",
+			"name": "Item search",
 			"description": "Searches items (products) in Sage X3 by code, description or category",
 			"icon": "hugeicons:search-01",
 			"requiresPluginOAuth": "sage_x3",
@@ -191,7 +191,7 @@
 		},
 		{
 			"id": "get_item",
-			"name": "Sage X3 item",
+			"name": "Item",
 			"description": "Reads one item (product) record from Sage X3 by its code",
 			"icon": "hugeicons:package",
 			"requiresPluginOAuth": "sage_x3",
@@ -202,7 +202,7 @@
 		},
 		{
 			"id": "get_stock",
-			"name": "Sage X3 stock",
+			"name": "Stock",
 			"description": "Reads the stock of one item on one site from Sage X3",
 			"icon": "hugeicons:warehouse",
 			"requiresPluginOAuth": "sage_x3",
@@ -213,7 +213,7 @@
 		},
 		{
 			"id": "search_business_partners",
-			"name": "Sage X3 business partner search",
+			"name": "Business partner search",
 			"description": "Searches business partners (customers, suppliers) in Sage X3 by code or name",
 			"icon": "hugeicons:search-01",
 			"requiresPluginOAuth": "sage_x3",
@@ -224,7 +224,7 @@
 		},
 		{
 			"id": "get_business_partner",
-			"name": "Sage X3 business partner",
+			"name": "Business partner",
 			"description": "Reads one business partner record from Sage X3 by its code",
 			"icon": "hugeicons:user-multiple",
 			"requiresPluginOAuth": "sage_x3",
@@ -235,7 +235,7 @@
 		},
 		{
 			"id": "list_sales_orders",
-			"name": "Sage X3 sales orders",
+			"name": "Sales orders",
 			"description": "Lists sales orders from Sage X3 by customer, site, date or status",
 			"icon": "hugeicons:invoice-01",
 			"requiresPluginOAuth": "sage_x3",
@@ -246,7 +246,7 @@
 		},
 		{
 			"id": "get_sales_order",
-			"name": "Sage X3 sales order",
+			"name": "Sales order",
 			"description": "Reads one sales order (header and lines) from Sage X3 by its number",
 			"icon": "hugeicons:invoice-01",
 			"requiresPluginOAuth": "sage_x3",
