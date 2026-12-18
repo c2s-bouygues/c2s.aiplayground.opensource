@@ -59,6 +59,10 @@ users' tickets live in.
   self-service "my tickets"). Another user's ticket answers "not found", indistinguishable from a
   missing one. A refusal is logged with whether the service account itself can read the ticket, to
   tell "not this user's ticket" from an entity / rights problem.
+- **People are named "First name Last name"** (requesters, assigned technicians, observers, authors of
+  followups and solutions), read from each user's record (`User/{id}`). GLPI's own dropdown expansion
+  gives the login (the sAMAccountName with an LDAP directory); it is only the fallback for a user
+  whose record the service account cannot read or that holds no name.
 - **Private followups** (`is_private`) are support-internal notes and are never returned.
 - **Comments** are posted as public followups with the user's GLPI account as author. Closed tickets
   are refused (the agent offers to create a new ticket). Consider adding `glpi_add_followup` (and

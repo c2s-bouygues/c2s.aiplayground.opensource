@@ -72,6 +72,12 @@ export interface ToolContext {
 	 * writer (chat, file explorer), which must yield to an active lease.
 	 */
 	workExecution?: { taskId: string; generation: number; fencingToken: number };
+	/**
+	 * Skills in use whose files (Agent Skills resources) the smolagent tools mount under
+	 * /workspace/files/skills/<dir>/. Read it at execution time: in agentic chat a skill
+	 * the model loads is pushed into this very array during the request.
+	 */
+	skillMounts?: { id: string; dir: string }[];
 	conversationId: string | null;
 	/**
 	 * Agent ID when the conversation is linked to an agent. Used by smolagent tools

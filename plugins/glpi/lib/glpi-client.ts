@@ -165,10 +165,19 @@ export class GlpiClient {
 		return this.request<T>('POST', endpoint, body);
 	}
 
-	/** Sub-items of an item (`/Ticket/12/ITILFollowup`), dropdown ids expanded to names. */
-	async getSubItems<T>(itemtype: string, id: number, subItemtype: string): Promise<T[]> {
+	/**
+	 * Sub-items of an item (`/Ticket/12/ITILFollowup`). Dropdown ids are expanded to names
+	 * unless `expand` is false — a user id then stays an id, where the expansion would give
+	 * the login.
+	 */
+	async getSubItems<T>(
+		itemtype: string,
+		id: number,
+		subItemtype: string,
+		expand = true
+	): Promise<T[]> {
 		const result = await this.get<T[] | Record<string, unknown>>(
-			`/apirest.php/${encodeItemtype(itemtype)}/${id}/${encodeItemtype(subItemtype)}?expand_dropdowns=true&range=0-199`
+			`/apirest.php/${encodeItemtype(itemtype)}/${id}/${encodeItemtype(subItemtype)}?${expand ? 'expand_dropdowns=true&' : ''}range=0-199`
 		);
 		return Array.isArray(result) ? result : [];
 	}
@@ -509,38 +518,54 @@ export class GlpiClient {
 
 		// Each part degrades on its own: a profile without the right to one sub-item still
 		// gets the rest of the ticket.
-		const [users, groups, followups, solutions] = await Promise.all([
-			this.subItemsOrEmpty<RawActor>(ticketId, 'Ticket_User'),
+		// The rows naming a user are read with their raw user id: expanded, GLPI gives the
+		// login (the sAMAccountName with an LDAP directory), not the person's name.
+		const [users, groups, allFollowups, solutions] = await Promise.all([
+			this.subItemsOrEmpty<RawActor>(ticketId, 'Ticket_User', false),
 			this.subItemsOrEmpty<RawActor>(ticketId, 'Group_Ticket'),
-			this.subItemsOrEmpty<RawFollowup>(ticketId, 'ITILFollowup'),
-			this.subItemsOrEmpty<RawSolution>(ticketId, 'ITILSolution')
+			this.subItemsOrEmpty<RawFollowup>(ticketId, 'ITILFollowup', false),
+			this.subItemsOrEmpty<RawSolution>(ticketId, 'ITILSolution', false)
 		]);
+		const followups = allFollowups.filter((f) => !Number(f.is_private));
 
-		const names = (rows: RawActor[], type: number, key: 'users_id' | 'groups_id') =>
-			rows
+		const userNames = await this.resolveUserNames(ticketId, {
+			Ticket_User: users,
+			ITILFollowup: followups,
+			ITILSolution: solutions
+		});
+		const userName = (value: unknown): string => userNames.get(userIdOf(value)) ?? '';
+
+		const actors = (type: number) =>
+			users
 				.filter((r) => Number(r.type) === type)
-				.map((r) => displayName(r[key]) || (r.alternative_email ? String(r.alternative_email) : ''))
+				.map(
+					(r) => userName(r.users_id) || (r.alternative_email ? String(r.alternative_email) : '')
+				)
+				.filter(Boolean);
+		const groupNames = (type: number) =>
+			groups
+				.filter((r) => Number(r.type) === type)
+				.map((r) => displayName(r.groups_id))
 				.filter(Boolean);
 
 		return {
 			ticket,
-			requesters: names(users, 1, 'users_id'),
-			assignedTechnicians: names(users, 2, 'users_id'),
-			observers: names(users, 3, 'users_id'),
-			requesterGroups: names(groups, 1, 'groups_id'),
-			assignedGroups: names(groups, 2, 'groups_id'),
+			requesters: actors(1),
+			assignedTechnicians: actors(2),
+			observers: actors(3),
+			requesterGroups: groupNames(1),
+			assignedGroups: groupNames(2),
 			followups: followups
-				.filter((f) => !Number(f.is_private))
 				.sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')))
 				.map((f) => ({
 					id: Number(f.id),
-					author: displayName(f.users_id),
+					author: userName(f.users_id),
 					date: f.date ? String(f.date) : undefined,
 					content: htmlToText(f.content)
 				})),
 			solutions: solutions.map((s) => ({
 				id: Number(s.id),
-				author: displayName(s.users_id),
+				author: userName(s.users_id),
 				date: s.date_creation ? String(s.date_creation) : undefined,
 				status: Number(s.status) || undefined,
 				content: htmlToText(s.content)
@@ -548,9 +573,74 @@ export class GlpiClient {
 		};
 	}
 
-	private async subItemsOrEmpty<T>(ticketId: number, subItemtype: string): Promise<T[]> {
+	/**
+	 * "First name Last name" of every user named by these ticket rows, keyed by GLPI user id.
+	 * A user whose record cannot be read (profile without the right, deleted account) or
+	 * holds no name falls back to the login, read from the same rows with dropdowns expanded.
+	 */
+	private async resolveUserNames(
+		ticketId: number,
+		rowsByItemtype: Record<string, RawUserRow[]>
+	): Promise<Map<number, string>> {
+		const names = new Map<number, string>();
+		const ids = new Set<number>();
+		for (const rows of Object.values(rowsByItemtype)) {
+			for (const row of rows) {
+				const id = userIdOf(row.users_id);
+				if (id > 0) ids.add(id);
+			}
+		}
+
+		await Promise.all(
+			[...ids].map(async (id) => {
+				try {
+					const user = await this.get<RawUser>(`/apirest.php/User/${id}`);
+					const fullName = [user.firstname, user.realname]
+						.map((part) => (part ? htmlToText(part).trim() : ''))
+						.filter(Boolean)
+						.join(' ');
+					const name = fullName || (user.name ? htmlToText(user.name).trim() : '');
+					if (name) names.set(id, name);
+				} catch (error) {
+					this.logger.warn('GLPI user not readable, falling back to the login', {
+						glpiUserId: id,
+						status: error instanceof GlpiApiError ? error.status : undefined
+					});
+				}
+			})
+		);
+
+		if (names.size === ids.size) return names;
+
+		// The expanded rows carry the login but no user id: pair them by row id
+		await Promise.all(
+			Object.entries(rowsByItemtype).map(async ([subItemtype, rows]) => {
+				const missing = rows.filter((row) => {
+					const id = userIdOf(row.users_id);
+					return id > 0 && !names.has(id);
+				});
+				if (missing.length === 0) return;
+
+				const expanded = await this.subItemsOrEmpty<RawUserRow>(ticketId, subItemtype);
+				const loginByRow = new Map(
+					expanded.map((row) => [Number(row.id), displayName(row.users_id)])
+				);
+				for (const row of missing) {
+					const login = loginByRow.get(Number(row.id));
+					if (login) names.set(userIdOf(row.users_id), login);
+				}
+			})
+		);
+		return names;
+	}
+
+	private async subItemsOrEmpty<T>(
+		ticketId: number,
+		subItemtype: string,
+		expand = true
+	): Promise<T[]> {
 		try {
-			return await this.getSubItems<T>('Ticket', ticketId, subItemtype);
+			return await this.getSubItems<T>('Ticket', ticketId, subItemtype, expand);
 		} catch (error) {
 			this.logger.warn(`GLPI ${subItemtype} of ticket not readable`, {
 				ticketId,
@@ -604,24 +694,31 @@ export class TicketClosedError extends Error {
 	}
 }
 
-interface RawActor {
-	type?: number | string;
+/** A ticket row that names a user: an actor link, a followup, a solution. */
+interface RawUserRow {
+	id?: number | string;
 	users_id?: unknown;
+}
+
+interface RawUser {
+	name?: unknown;
+	realname?: unknown;
+	firstname?: unknown;
+}
+
+interface RawActor extends RawUserRow {
+	type?: number | string;
 	groups_id?: unknown;
 	alternative_email?: unknown;
 }
 
-interface RawFollowup {
-	id?: number | string;
-	users_id?: unknown;
+interface RawFollowup extends RawUserRow {
 	date?: unknown;
 	content?: unknown;
 	is_private?: number | string;
 }
 
-interface RawSolution {
-	id?: number | string;
-	users_id?: unknown;
+interface RawSolution extends RawUserRow {
 	date_creation?: unknown;
 	status?: number | string;
 	content?: unknown;
@@ -642,6 +739,12 @@ export interface TicketDetails {
 		status?: number;
 		content: string;
 	}>;
+}
+
+/** A raw `users_id` as a number; 0 for "nobody" (anonymous requester) or anything else. */
+function userIdOf(value: unknown): number {
+	const id = Number(value);
+	return Number.isInteger(id) && id > 0 ? id : 0;
 }
 
 /** With expand_dropdowns, a user / group id becomes its display name; 0 means "nobody". */
