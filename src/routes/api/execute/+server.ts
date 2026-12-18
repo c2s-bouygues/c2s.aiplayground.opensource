@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { executeTool } from '$lib/server/plugin-loader';
+import { executeTool } from '#lib/server/plugin-loader.ts';
 
 export const POST: RequestHandler = async ({ request }) => {
 	try {
